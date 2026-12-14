@@ -1,0 +1,60 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT | Copyright 2026 ysrklo -->
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ysrlo menu</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:830px;padding:8vh 5%;background:#10141e;color:#f3f6ff;font:17px/1.6 system-ui}header,a{display:flex;align-items:center;justify-content:space-between;gap:12px}h1{font-size:clamp(27px,6vw,52px);letter-spacing:-.05em;margin:0}span,small{color:#76ead0}button,input,a{background:#1c2434;color:inherit;border:1px solid #35405a;border-radius:14px;padding:14px;font:inherit}button{cursor:pointer}input{width:100%;margin:12px 0 22px;padding:18px}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:12px}a{text-decoration:none;padding:20px}a:hover,button:hover,:focus-visible{outline:2px solid #76ead0}p{color:#b7c3da}small{display:block;font-size:14px}
+</style>
+<header><h1 dir="ltr">ysrlo <span>menu</span></h1><button id="lang">English</button></header>
+<p id="hint"></p><input type="search" id="query" autocomplete="off" aria-label="بحث / Search">
+<nav id="links"></nav><p role="status" id="status"></p>
+<script>
+const resources = [
+ ['MDN','تطوير الويب','Web development','developer.mozilla.org'],
+ ['GitHub Docs','إدارة المشاريع','Project management','docs.github.com'],
+ ['Python','تعلم بايثون','Python reference','docs.python.org/3/'],
+ ['Git','تتبع التغييرات','Version control','git-scm.com/doc'],
+ ['web.dev','أداء المواقع','Web performance','web.dev'],
+ ['WAI','إتاحة الوصول','Accessibility','www.w3.org/WAI/']
+]
+const el = id => document.getElementById(id)
+const search = el('query')
+let arabic = true
+function render(){
+  const matches = resources.filter(row => row.join(' ').toLowerCase().includes(search.value.trim().toLowerCase()))
+  el('links').replaceChildren()
+  for(const [name,ar,en,url] of matches){
+    const link = document.createElement('a')
+    link.href = 'https://' + url
+    link.target = '_blank'
+    link.rel = 'noopener noreferrer'
+    const label = document.createElement('strong')
+    label.textContent = name
+    const description = document.createElement('small')
+    description.textContent = arabic ? ar : en
+    label.append(description)
+    link.append(label,'↗')
+    el('links').append(link)
+  }
+  el('status').textContent = matches.length ? '' : arabic ? 'ما فيه نتائج. جرّب كلمة ثانية.' : 'No matches. Try another keyword.'
+}
+function localize(){
+  document.documentElement.lang = arabic ? 'ar' : 'en'
+  document.documentElement.dir = arabic ? 'rtl' : 'ltr'
+  el('lang').textContent = arabic ? 'English' : 'العربية'
+  el('hint').textContent = arabic ? 'مراجع المطوّر · اضغط / للبحث و Esc للمسح' : 'Developer references · Press / to search and Esc to clear'
+  search.placeholder = arabic ? 'ابحث بالاسم أو الموضوع…' : 'Search by name or topic…'
+  render()
+}
+el('lang').onclick = () => { arabic = !arabic; localize() }
+search.oninput = render
+document.addEventListener('keydown', event => {
+  if(event.ctrlKey || event.metaKey || event.altKey) return
+  if(event.key === '/' && document.activeElement !== search){ event.preventDefault(); search.focus() }
+  if(event.key === 'Escape'){ search.value = ''; render() }
+})
+localize()
+</script>
+</html>
